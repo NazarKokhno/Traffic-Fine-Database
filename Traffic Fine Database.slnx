@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="Traffic Fine Database.vcxproj" />
+  <Project Path="Traffic Fine Database.vcxproj" Id="d1001e8c-c94a-46ff-a033-4e94b2d1dc28" />
 </Solution>

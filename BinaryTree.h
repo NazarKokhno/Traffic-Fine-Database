@@ -6,7 +6,6 @@ template <class T>
 class BinarySearchTree
 {
 public:
-    // Вузол дерева
     struct Node
     {
         T key;
@@ -41,13 +40,16 @@ public:
 
     void print(std::ostream& out = std::cout) const;
 
+    void addViolation(const T& carNumber, const string& description, double fine);
+    void printByNumber(const T& carNumber) const;
+    void printByRange(const T& min, const T& max) const;
+
 private:
     Node* root_ = nullptr;
-
     void transplant(Node* target, Node* replacement);
-
     static void destroySubtree(Node* node);
     static void printSubtree(const Node* node, std::ostream& out);
+    void printRange(const Node* node, const T& min, const T& max) const;
 };
 
 template <class T>
@@ -198,7 +200,6 @@ void BinarySearchTree<T>::remove(Node* node)
     delete node;
 }
 
-
 template <class T>
 void BinarySearchTree<T>::removeSubtree(Node* node)
 {
@@ -241,7 +242,10 @@ void BinarySearchTree<T>::printSubtree(const Node* node, std::ostream& out)
         return;
 
     printSubtree(node->left, out);
-    out << node->key << ' ';
+
+    out << "Car: " << node->key << "\n";
+    node->violations.print();
+
     printSubtree(node->right, out);
 }
 
@@ -252,4 +256,68 @@ void showNode(const Node* node)
         std::cout << node->key << " (Address: " << node << ")\n";
     else
         std::cout << "nullptr\n";
+}
+
+template <class T>
+void BinarySearchTree<T>::addViolation(
+    const T& carNumber,
+    const string& description,
+    double fine)
+{
+    Node* carNode = find(carNumber);
+
+    if (carNode == nullptr)
+        carNode = insert(carNumber);
+
+    carNode->violations.addViolation(description, fine);
+}
+
+template <class T>
+void BinarySearchTree<T>::printByNumber(const T& carNumber) const
+{
+    const Node* carNode = find(carNumber);
+
+    if (carNode == nullptr)
+    {
+        cout << "Car not found" << endl;
+        return;
+    }
+
+    cout << "Car: " << carNode->key << endl;
+    carNode->violations.print();
+}
+
+template <class T>
+void BinarySearchTree<T>::printRange(const Node* node, const T& min, const T& max) const
+{
+    if (node == nullptr)
+        return;
+    
+
+    if (node->key >= min && node->key <= max)
+    {
+        cout << "Car: " << node->key << endl;
+        node->violations.print();
+
+    }
+    
+    if (node->key > min)
+    {
+        printRange(node->left, min, max);
+    }
+
+    if (node->key < max)
+    {
+        printRange(node->right, min, max);
+    }
+}
+
+
+template <class T>
+void BinarySearchTree<T>::printByRange(const T& min, const T& max) const
+{
+    if (min > max)
+        return;
+
+    printRange(root_, min, max);
 }
